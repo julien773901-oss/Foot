@@ -316,7 +316,7 @@
   .carr { background:var(--card); border-radius:14px; overflow:hidden; box-shadow:var(--ombre); margin:4px 0 8px; }
   :root[data-theme="dark"] .carr { border:1px solid var(--line); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .carr { border:1px solid var(--line); } }
-  .carr-h, .carr-l { display:grid; grid-template-columns:58px minmax(0, 1fr) repeat(6, 21px); align-items:center; gap:3px; padding:10px 8px; }
+  .carr-h, .carr-l { display:grid; grid-template-columns:54px minmax(0, 1fr) repeat(6, 27px); align-items:center; gap:2px; padding:10px 6px; }
   .carr-h { background:var(--h2, #0a6b40); color:#fff; font-size:13px; font-weight:600; }
   .carr-h span:nth-child(n+3), .carr-l > span:nth-child(n+3) { text-align:center; }
   .carr-l { border-top:1px solid var(--line); font-size:13px; font-variant-numeric:tabular-nums; }
@@ -1024,17 +1024,22 @@ function carriereParClub(C, eqs, club) {
     [3, 4, 5, 6, 7, 8, 9].forEach((i, j) => { if (l[i] != null) x.v[j] = (x.v[j] ?? 0) + l[i]; });
     par.set(k, x);
   }
-  const sel = new Set(data.selections || []);
-  const lignes = [...par.values()].sort((a, b) => b.s - a.s || sel.has(a.comps[0]) - sel.has(b.comps[0]));
-  const tot = j => lignes.reduce((t, x) => x.v[j] == null ? t : (t ?? 0) + x.v[j], null);
+  // deux tableaux : la carrière en club, puis en sélection nationale (une ligne = une saison avec ce club ou ce pays)
+  const sel = new Set(data.selections || []), estSel = x => x.comps.every(c => sel.has(c));
+  const toutes = [...par.values()].sort((a, b) => b.s - a.s);
   const logo = e => eqs[e]?.[4] ? `<img src="${esc(eqs[e][4])}" alt="" loading="lazy">` : `<span class="sans-logo"></span>`;
   const cols = [[0, "👕", "Matchs joués"], [1, "11", "Titulaire"], [2, "⚽", "Buts"], [4, "🎯", "Passes décisives"], [5, "🟨", "Cartons jaunes"], [6, "🟥", "Cartons rouges"]];
-  return `<div class="carr" style="${styleHero(eqs[club])}"><div class="carr-h"><span>Saison</span><span>Équipe</span>${cols.map(([, t, n]) => `<span title="${n}">${t}</span>`).join("")}</div>
-    ${lignes.map(x => `<div class="carr-l"><span class="carr-s">${x.s}/${x.s + 1}</span>
+  const tableau = (titre, lignes, couleurs) => { if (!lignes.length) return "";
+    const tot = j => lignes.reduce((t, x) => x.v[j] == null ? t : (t ?? 0) + x.v[j], null);
+    return `<h2>${titre}</h2><div class="carr" style="${couleurs}"><div class="carr-h"><span>Saison</span><span>Équipe</span>${cols.map(([, t, n]) => `<span title="${n}">${t}</span>`).join("")}</div>
+    ${lignes.map(x => `<div class="carr-l"><span class="carr-s">${x.s}-${String(x.s + 1).slice(2)}</span>
       <a class="carr-e" href="#equipe=${encodeURIComponent(x.eq)}" title="${esc(x.comps.join(" · "))}">${logo(x.eq)}<span>${esc(x.eq)}</span></a>
       ${cols.map(([j]) => `<span>${x.v[j] ?? "–"}</span>`).join("")}</div>`).join("")}
-    <div class="carr-l carr-t"><span></span><span class="carr-e">Total</span>${cols.map(([j]) => `<span>${tot(j) ?? "–"}</span>`).join("")}</div></div>
-    <p class="mut">« – » = inconnu (compositions et passes décisives seulement sur les saisons récentes). Toucher un club : sa fiche ; le détail par compétition est dans l'onglet Stats.</p>`;
+    <div class="carr-l carr-t"><span></span><span class="carr-e">Total</span>${cols.map(([j]) => `<span>${tot(j) ?? "–"}</span>`).join("")}</div></div>`; };
+  const pays = toutes.filter(estSel);
+  return tableau("Carrière en club", toutes.filter(x => !estSel(x)), styleHero(eqs[club]))
+    + tableau("Carrière internationale", pays, styleHero(eqs[pays[0]?.eq]))
+    + `<p class="mut">« – » = inconnu (compositions et passes décisives seulement sur les saisons récentes). Toucher une équipe : sa fiche ; le détail par compétition est dans l'onglet Stats.</p>`;
 }
 
 async function vueJoueur(nom) {

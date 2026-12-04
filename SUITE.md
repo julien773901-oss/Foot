@@ -256,6 +256,10 @@
   (~110 000 sur 175 000) : -120 Mo environ. Les autres gardent leur fiche dans le site (#joueur=…), sans page Google.
 - Archives (maj.yml) : saisons de plus de 3 ans au lieu de 5 envoyées dans Foot-archives (2021-22 et 2022-23 en plus) : -40 Mo.
 
+## Fiche joueur : carrière en club et internationale séparées (4 décembre 2026)
+- `carriereParClub()` : deux tableaux, « Carrière en club » (couleurs du club actuel) et « Carrière internationale »
+  (lignes dont toutes les compétitions sont dans data.selections ; couleurs de la sélection). Saison écrite « 2026-27 ».
+
 ## Pour relancer la base à la main
     python foot.py
 
